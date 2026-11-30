@@ -23,16 +23,31 @@ In shared repositories, check module paths and scope. Consult recent entries and
 
 Append one bullet per outcome to `<project>/log/YYYY-MM.md` for the work date. Use the local date for current work when no date is supplied. Include duration only when reported or measured. Timestamps and commit intervals are insufficient.
 
-```markdown
-# 2026-11
-- 11-30 · 45 min · Fixed duplicate charges on payment retries and verified the regression test (#214).
-```
+For every kind of work, capture the need or constraint, what the user did and how, what changed, and how the outcome is known. Include remaining actions when relevant. A sentence can cover a simple task. For substantial work, add short indented bullets under the dated outcome for details that explain a decision, method, or result.
 
-Capture what changed. Include a decision reason, verification, remaining action, or issue link when it helps a future reader. Omit transcripts, command output, and empty fields. On repeated requests, add only new facts to the existing entry. File one-off fixes under the original project even after closure. When feature development resumes, mark the project active and preserve its earlier closure date and retrospective.
+For code-based work, inspect the relevant diff or commits, tests, and available run or benchmark results. Write the supported details directly. If the evidence establishes only the implementation, describe its intended effect and leave the impact unconfirmed. Ask only when a consequential fact depends on the user's knowledge, such as a decision made outside the repository.
+
+For performance work, identify the slow operation, workload, bottleneck evidence, and how the old and new designs differ. Include comparable measurements with units and conditions when available. For example, changing one query per row to one batch query explains the mechanism. Claim lower latency only when a measurement supports it.
+
+For other work, adapt the details to the outcome: for a design decision, capture the constraint that ruled out an alternative; for research, the question, method, and finding; for coordination, the obstacle, the user's intervention, and the agreement reached. Omit transcripts, command output, and empty fields. On repeated requests, add only new facts to the existing entry. File one-off fixes under the original project even after closure. When feature development resumes, mark the project active and preserve its earlier closure date and retrospective.
+
+### Bugs and investigations
+
+Under the dated outcome, use short labeled details in the record language. Capture the symptom and trigger, the cause and how it was established, the change made, and the verification. For a test, record the scenario, the behavior it checks, and the observed run result. A test added to a diff establishes coverage intent; a passing result requires a reported or observed run.
+
+Fill these details from the conversation and available work artifacts first. Ask one focused follow-up covering only material gaps. For example, if the symptom and fix are known, ask “What confirmed the cause? Which test or manual check exercised the failing case, and what happened?” If the user skips a question or the investigation is ongoing, save the known facts. Mark suspected causes and outstanding verification clearly. Reuse the existing entry when the answer arrives.
+
+```markdown
+- 11-30 · 45 min · Fixed duplicate charges on payment retries (#214).
+  - Symptom: Retrying after a timeout could charge the same order twice.
+  - Cause: The two requests in the trace used different payment keys for the same order.
+  - Fix: Reused the order's payment key on retries.
+  - Verification: Added a timeout-and-retry test that asserts exactly one charge. It failed before the fix and passed afterward.
+```
 
 ## Email, meetings, and images
 
-Match non-code work by subject, agenda, collaborating team, or deliverable. Use the open repository as a clue only when related to the work. Read the supplied material first and ask about missing facts together. For sparse input, ask what the user handled, how they handled it, what was decided, and who needs to do what next.
+Match non-code work by subject, agenda, collaborating team, or deliverable. Use the open repository as a clue only when related to the work. Read the supplied material first and ask about missing facts together. When details are sparse, ask a short question tailored to the task before writing. For example, if an email already confirms a revised launch date, ask what constraint prompted the change, how the user helped resolve it, and whether anyone owes a follow-up. If the user skips a question, save the supported facts.
 
 Combine the user's action and confirmed outcome in one bullet. Distinguish proposals and sent requests from confirmed decisions. Put follow-ups beneath the bullet as indented Markdown checkboxes, with owner and due date when known. When the user reports completion, check the original item and refresh its summary if archived.
 
