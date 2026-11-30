@@ -1,11 +1,11 @@
 ---
-name: work-log
+name: work-tracker
 description: Maintain local Markdown project histories. Use for recording work, project retrospectives, feedback and time reports, annual self-assessments, or log compaction.
 ---
 
-# Work log
+# Work Tracker
 
-Use the user's specified absolute directory, then `WORK_LOG_DIR`, then `~/work-history` as the storage root. Read-only requests create no files.
+Use the user's specified absolute directory, then `WORK_TRACKER_DIR` (fall back to the legacy `WORK_LOG_DIR` if unset), then `~/work-history` as the storage root. Read-only requests create no files.
 
 Converse in the user's language. For new saved prose, use the language requested for this entry or the “Record language” default in `<root>/preferences.md`. If neither is set, ask before writing. Update that line only when the user chooses a default, preserving other settings. A one-off choice applies to that entry alone. Translate older entries only on request. Preserve identifiers and links.
 
