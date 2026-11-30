@@ -1,70 +1,59 @@
 ---
 name: work-log
-description: Maintain a local Markdown work history when the user asks to log project work (including email, meetings, or photos), close a project, review feedback, draft an annual self-assessment, or compact old records.
+description: Maintain local Markdown project histories. Use for recording work, project retrospectives, feedback and time reports, annual self-assessments, or log compaction.
 ---
 
 # Work log
 
-Use the current conversation when the user asks to record work, for example, `$work-log record the fix we just finished`. Use the user's specified absolute directory, then `WORK_LOG_DIR`, then `~/work-history` as the storage root, in that order. Read-only requests create no files.
+Use the user's specified absolute directory, then `WORK_LOG_DIR`, then `~/work-history` as the storage root. Read-only requests create no files.
 
-## Record language
+Converse in the user's language. For new saved prose, use the language requested for this entry or the “Record language” default in `<root>/preferences.md`. If neither is set, ask before writing. Update that line only when the user chooses a default, preserving other settings. A one-off choice applies to that entry alone. Translate older entries only on request. Preserve identifiers and links.
 
-Ask questions and respond in the user's conversation language. For saved prose, honor the language requested for the current entry, otherwise use the default recorded in `<root>/preferences.md`. If neither is available, ask which language to use before writing. The language of a conversation, source email, or screenshot does not establish a preference.
+## Locate the project
 
-When the user chooses a default, save it as a single “Record language” line in preferences.md, preserving other settings. A one-entry choice applies only to that entry. Apply changes of default to future writes. Preserve existing entries unless the user asks for translation. Use the chosen language for new project descriptions, entries, action items, retrospectives, and summaries. Keep names, identifiers, and links recognizable.
+Search `<root>/*/project.md`, including closed projects. Match names, aliases, scope, tickets, and product areas. For related code, compare Git remote host and repository path (strip credentials, protocol, and trailing .git), or local path if no remote exists. Check module scope in shared repositories. For email or meetings, match subject, team, agenda, or deliverable.
 
-## Find the project
+Consult recent entries and archived summaries to distinguish candidates. Reuse a unique match. If still ambiguous, ask for the distinguishing fact. For a new project, choose a short unused folder name and create project.md with its name, one-line scope, status, and known identifiers. File later fixes there. When development resumes, mark the project active and retain prior closure dates and reflections.
 
-Search the immediate project folders' `project.md` files for names, aliases, repositories, and scope. Include closed and inactive projects. Match the work against the project name, ticket, product area, and, for code work, the Git remote host and repository path with credentials, protocol, and trailing .git removed. A local repository path can help when there is no remote.
+## Record the work
 
-In shared repositories, check module paths and scope. Consult recent entries and compacted summaries when a feature or issue could identify the project. Reuse a uniquely matching folder. If several candidates remain, ask about the distinguishing detail. When the evidence supports a new project, choose a short unused folder name and create project.md with its name, one-line scope, status, and known identifiers.
+Write one dated bullet per outcome in `<project>/log/YYYY-MM.md`, using the work date or today's local date for current work. Include duration only if reported or measured. For repeated requests, update the existing entry with new facts.
 
-## Record an outcome
+Capture the need, the user's action and method, and the verified result. One sentence often suffices. Use indented details for consequential decisions or evidence. Put outstanding tasks beneath the entry as checkboxes with owner and due date when known. On completion, check the original item and refresh its archived summary if applicable. Omit transcripts, command output, and empty fields.
 
-Append one bullet per outcome to `<project>/log/YYYY-MM.md` for the work date. Use the local date for current work when no date is supplied. Include duration only when reported or measured. Timestamps and commit intervals are insufficient.
+When impact is known, state what changed for whom. Include the evidence: a metric with its measurement period, or a concrete qualitative outcome such as a team adopting the new process. If impact matters but is unclear, ask “What became easier or possible as a result?” If it is too early to tell, record the verified work now and add dated evidence to the same entry when available.
 
-For every kind of work, capture the need or constraint, what the user did and how, what changed, and how the outcome is known. Include remaining actions when relevant. A sentence can cover a simple task. For substantial work, add short indented bullets under the dated outcome for details that explain a decision, method, or result.
+Use the conversation and relevant artifacts first. For code, inspect diffs, commits, tests, and available run results. For non-code work, read the supplied material and ask one tailored question covering material gaps in the user's role, method, outcome, or next step. For code, ask only about consequential facts the evidence cannot settle. If the user skips a question, record what is known.
 
-For code-based work, inspect the relevant diff or commits, tests, and available run or benchmark results. Write the supported details directly. If the evidence establishes only the implementation, describe its intended effect and leave the impact unconfirmed. Ask only when a consequential fact depends on the user's knowledge, such as a decision made outside the repository.
+- **Bug or investigation:** Describe the trigger and symptom, evidence for the cause, change made, and test scenario or manual check. Distinguish suspected causes from confirmed ones and tests added from tests observed or reported to pass.
+- **Performance:** Identify the workload, bottleneck evidence, and specific design change. Include comparable before/after measurements with units and conditions when available. Label projected gains as estimates.
+- **Design or research:** Record the constraint that decided between alternatives, or the question, method, and finding.
+- **Coordination:** Capture the obstacle, user's intervention, and decision or pending response. A sent proposal establishes what was requested.
 
-For performance work, identify the slow operation, workload, bottleneck evidence, and how the old and new designs differ. Include comparable measurements with units and conditions when available. For example, changing one query per row to one batch query explains the mechanism. Claim lower latency only when a measurement supports it.
-
-For other work, adapt the details to the outcome: for a design decision, capture the constraint that ruled out an alternative; for research, the question, method, and finding; for coordination, the obstacle, the user's intervention, and the agreement reached. Omit transcripts, command output, and empty fields. On repeated requests, add only new facts to the existing entry. File one-off fixes under the original project even after closure. When feature development resumes, mark the project active and preserve its earlier closure date and retrospective.
-
-### Bugs and investigations
-
-Under the dated outcome, use short labeled details in the record language. Capture the symptom and trigger, the cause and how it was established, the change made, and the verification. For a test, record the scenario, the behavior it checks, and the observed run result. A test added to a diff establishes coverage intent; a passing result requires a reported or observed run.
-
-Fill these details from the conversation and available work artifacts first. Ask one focused follow-up covering only material gaps. For example, if the symptom and fix are known, ask “What confirmed the cause? Which test or manual check exercised the failing case, and what happened?” If the user skips a question or the investigation is ongoing, save the known facts. Mark suspected causes and outstanding verification clearly. Reuse the existing entry when the answer arrives.
+Example monthly entry:
 
 ```markdown
-- 11-30 · 45 min · Fixed duplicate charges on payment retries (#214).
-  - Symptom: Retrying after a timeout could charge the same order twice.
-  - Cause: The two requests in the trace used different payment keys for the same order.
-  - Fix: Reused the order's payment key on retries.
-  - Verification: Added a timeout-and-retry test that asserts exactly one charge. It failed before the fix and passed afterward.
+- 11-30 · 45 min · Fixed duplicate charges after payment timeouts (#214).
+  - Cause and fix: Traces showed a new payment key on retry. Reused the original key.
+  - Verification: The timeout-and-retry test now observes one charge. It observed two before the fix.
+  - Impact (12-07): Support reported no duplicate-charge tickets in the first week after release, down from six the previous week.
 ```
 
-## Email, meetings, and images
+For photos and screenshots, summarize legible decisions, figures, and actions. Clarify consequential unreadable details. Omit signatures and incidental contacts. If asked to retain an original, copy the accessible file under `assets/` with a unique name and link it from the entry.
 
-Match non-code work by subject, agenda, collaborating team, or deliverable. Use the open repository as a clue only when related to the work. Read the supplied material first and ask about missing facts together. When details are sparse, ask a short question tailored to the task before writing. For example, if an email already confirms a revised launch date, ask what constraint prompted the change, how the user helped resolve it, and whether anyone owes a follow-up. If the user skips a question, save the supported facts.
+## Close and review
 
-Combine the user's action and confirmed outcome in one bullet. Distinguish proposals and sent requests from confirmed decisions. Put follow-ups beneath the bullet as indented Markdown checkboxes, with owner and due date when known. When the user reports completion, check the original item and refresh its summary if archived.
+On closure, mark project.md closed and date it. If no reflection was supplied, ask once for a sentence or two on what went well, what disappointed, or what to change next time. Save only the user's reflection under the closure date in `retro.md`, even if supplied later. Closure stands if the user skips it.
 
-Inspect attached photos and screenshots. Summarize legible decisions, figures, and actions. Ask about consequential details you cannot read or access. Omit signatures and incidental contact details. If asked to retain an accessible original, copy it under the project's `assets/` using a collision-free name and link it from the entry.
+For feedback, group reflections in the requested period by recurring concern or improvement attempt. Distinguish one-off observations and label your suggestions. Cite project, date, and source. For time reports, sum known durations and count entries missing duration.
 
-## Annual self-assessment
-
-Use the requested year's current and archived logs to identify representative achievements, and retrospectives to identify improvements. Use summaries to locate evidence. Count each outcome once. Draft each achievement around the user's role, action, and verified change, citing the project, date, and original entry. Ask about unclear individual contributions to team outcomes. Support metrics and impact with evidence. Put unfinished work under future plans. Return a draft in the conversation by default.
-
-## Closure and feedback
-
-On closure, mark project.md closed and record the date. If no reflection was supplied, ask once what went well, what was disappointing, or what the user would change next time. One or two sentences suffice. Save only the user's reflection under the closure date in `retro.md`. Skipping the reflection leaves the project closed. Add a later response to the corresponding closure.
-
-For feedback, review each project's retro.md within the requested period. Group recurring concerns and attempts to improve, distinguishing recurring themes from single observations. Cite project, date, and source. Identify suggested actions as suggestions. For time reports, provide the sum of known durations and the number of entries missing a duration.
+For annual self-assessments, use summaries to locate the year's current and archived originals. Cite each representative achievement once by project, date, and entry. Connect the user's contribution to evidenced impact, clarify unclear team credit, draw improvements from reflections, and put unfinished work under future plans. Draft in chat by default.
 
 ## Compact
 
-Honor the requested projects and period. If no period is supplied, use monthly files from previous calendar years. Report when none qualify. Preserve monthly originals at `archive/log/YYYY-MM.md`. In `summary/YYYY.md`, capture each month's outcomes, significant decisions, open actions, total recorded duration, count of entries missing duration, and a relative link to the original. Keep project.md and retro.md available in place.
+Use the requested projects and period, defaulting to months in prior calendar years. Report if none qualify. Keep project.md and retro.md in place.
 
-Copy before removing a live log. Verify byte equality, summary links, and links inside the archived original. Preserve original bytes and provide corresponding link targets under archive/ where needed (for example, a symlink from archive/assets to ../assets). Recheck that the source has not changed before removal. On retry, reuse identical archive copies and update the existing month in the summary. If the copies differ, preserve both and report the conflict. Apply late additions and corrections for compacted months to the archived original and refresh the summary. Count each monthly original only once in statistics.
+1. Copy each monthly original to `archive/log/YYYY-MM.md`. Reuse byte-identical copies. On conflict, preserve both and report it.
+2. Update that month in `summary/YYYY.md` with outcomes and observed impact, significant decisions, open actions, total duration, missing-duration count, and a relative link to the original.
+3. Verify byte equality and links from the summary and within the archive. Preserve relative asset paths, for example with `archive/assets` pointing to `../assets`. Recheck the live source is unchanged before removing it.
+4. Apply late edits for compacted months to the archived original and refresh its summary. Count each month's entries only once.
