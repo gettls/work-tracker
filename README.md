@@ -1,18 +1,18 @@
 # Work Tracker
 
-에이전트와 처리한 업무를 프로젝트별 Markdown 이력으로 남기는 스킬입니다. 작업한 대화에서 기록을 요청하면 변경 내역, 메일, 회의 메모, 사진 등 제공된 자료를 바탕으로 내가 한 일과 확인된 성과를 정리합니다. 몇 달 뒤 같은 프로젝트에서 후속 작업을 해도 기존 폴더에 이어 씁니다.
+Work Tracker keeps a local Markdown history for each project. Ask your agent to record the work in the conversation where it happened. It uses the evidence you provide, such as code changes, emails, meeting notes, and photos, to capture what you did and what changed as a result. If you return to a project months later, new entries go in the same folder.
 
-## 다른 에이전트에서 사용하기
+## Use with any local agent
 
-로컬 파일을 읽고 쓸 수 있는 에이전트라면 [스킬 지침](skills/work-tracker/SKILL.md)의 절대 경로를 대화에서 지정할 수 있습니다. 아래 두 경로를 자신의 환경에 맞게 바꿔 작업한 대화에 붙여 넣으세요.
+If your agent can read and write local files, give it the absolute path to the [skill instructions](skills/work-tracker/SKILL.md). Replace both paths in this prompt and choose your preferred record language:
 
-> /path/to/work-tracker/skills/work-tracker/SKILL.md 를 읽고 그 절차에 따라 방금 한 일을 기록해줘. 이력 저장 위치는 /path/to/work-history 이고, 기본 기록 언어는 한국어로 해줘.
+> Read `/path/to/work-tracker/skills/work-tracker/SKILL.md` and follow its instructions to record the work we just finished. Save the entry under `/path/to/work-history` and use English as my default record language.
 
-다른 에이전트로 바꿔도 **같은 이력 폴더**를 지정하면 프로젝트, 회고, 언어 설정을 이어서 사용합니다. 에이전트가 작업 디렉토리만 읽을 수 있다면 스킬 지침과 이력 폴더를 모두 접근 가능한 경로에 두세요. 스킬 등록을 지원하는 도구에서는 그 도구의 스킬 디렉토리에 `skills/work-tracker/` 폴더를 연결하거나 복사하고 해당 도구의 호출 방식을 사용하세요.
+Point each agent to the **same history folder** to reuse your projects, retrospectives, and language preference. If an agent can only access its workspace, keep both the instructions and the history folder within reach. For tools with native skill support, link or copy `skills/work-tracker/` into the tool's skills directory and use its usual invocation syntax.
 
-## Codex에서 사용하기
+## Use with Codex
 
-macOS 또는 Linux에서 이 저장소를 내려받은 뒤, 저장소 최상위 디렉토리에서 한 번 실행합니다.
+On macOS or Linux, clone this repository and run the following once from its root:
 
 ```sh
 skills_dir="${CODEX_HOME:-$HOME/.codex}/skills"
@@ -20,30 +20,30 @@ mkdir -p "$skills_dir"
 ln -s "$PWD/skills/work-tracker" "$skills_dir/work-tracker"
 ```
 
-새 대화에서 `$work-tracker 방금 한 일을 기록해줘`라고 호출하세요. 다음처럼 구체적인 요청도 가능합니다.
+Start a new conversation and try `$work-tracker Record the work we just finished.`
 
-| 하고 싶은 일 | 요청 예시 |
+| Task | Example prompt |
 | --- | --- |
-| 후속 작업 기록 | `$work-tracker 지난달 결제 프로젝트에서 오늘 수정한 오류와 검증 결과를 기록해줘.` |
-| 메일 업무 기록 | `$work-tracker 이 메일로 확정된 일정과 내가 해야 할 일을 기록해줘.` |
-| 종료와 회고 | `$work-tracker 결제 프로젝트를 종료하고 회고를 남기자.` |
-| 연말 평가 | `$work-tracker 올해 이력에서 내 기여와 성과를 뽑아 자기평가 초안을 써줘.` |
-| 오래된 이력 정리 | `$work-tracker 결제 프로젝트의 작년 기록을 compact 해줘.` |
+| Log follow-up work | `$work-tracker Record today's fix in last month's payments project, including how we verified it.` |
+| Log work from email | `$work-tracker Record the date confirmed in this email and the tasks I still need to do.` |
+| Close a project | `$work-tracker Close the payments project and ask me for a short retrospective.` |
+| Draft a self-assessment | `$work-tracker Draft my annual self-assessment using my contributions and their impact this year.` |
+| Compact older records | `$work-tracker Compact last year's records for the payments project.` |
 
-## 파일은 어디에 저장되나요?
+## Where records are stored
 
-기본 위치는 `~/work-history`입니다. 다른 위치를 계속 쓰려면 에이전트를 실행하는 환경에 `WORK_TRACKER_DIR`을 설정하세요. 요청에 명시한 절대 경로가 우선하며, 기존 `WORK_LOG_DIR` 설정도 새 변수가 없으면 적용됩니다.
+The default history folder is `~/work-history`. To use another folder across sessions, set `WORK_TRACKER_DIR` in the environment where your agent runs. An absolute path in your request takes precedence. The legacy `WORK_LOG_DIR` setting still works when `WORK_TRACKER_DIR` is unset.
 
 ```text
 ~/work-history/
-├── preferences.md       # 기본 기록 언어를 선택하면 생성
-└── 결제-시스템/
-    ├── project.md       # 프로젝트 식별 정보와 상태
-    ├── log/2026-11.md   # 해당 월의 작업, 검증, 성과, 후속 과제
-    ├── retro.md         # 종료 시 남긴 회고
-    ├── assets/          # 보관을 요청한 첨부 원본
-    ├── summary/2025.md  # compact로 만든 연도별 요약
-    └── archive/log/     # 요약에서 다시 열어볼 수 있는 월별 원문
+├── preferences.md       # Created when you choose a default record language
+└── payments/
+    ├── project.md       # Project identifiers and status
+    ├── log/2026-11.md   # Work, verification, impact, and follow-up tasks
+    ├── retro.md         # Reflections recorded at project closure
+    ├── assets/          # Original attachments you asked to keep
+    ├── summary/2025.md  # Annual summary created during compaction
+    └── archive/log/     # Original monthly logs linked from the summary
 ```
 
-소요 시간은 알려주거나 측정했을 때만 기록합니다. 실제 성과가 뒤늦게 확인되면 기존 항목에 날짜와 근거를 덧붙입니다.
+Entries include time spent only when you report it or it was measured. If the impact becomes clear later, the agent can add the date and supporting evidence to the original entry.
